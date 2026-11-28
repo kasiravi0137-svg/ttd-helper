@@ -103,7 +103,9 @@ class _HomeScreenState extends State<HomeScreen> {
           Header(
             title: _b.service == kServiceArjitha
                 ? 'Tirumala Arjitha Seva'
-                : 'Tirumala special entry darshan',
+                : (_b.service == kServiceVaikunta
+                    ? 'Vaikunta Dwara Darshanam'
+                    : 'Tirumala special entry darshan'),
             subtitle: _b.service == kServiceArjitha
                 ? 'Sevas at Srivari Temple, Tirumala'
                 : 'Rs 300 per devotee',
@@ -185,7 +187,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     _b.slot.isEmpty ? 'Most available' : _b.slot),
                                 _row('Devotees', devNames),
                               ],
-                              if (_b.service == kServiceSpecial) ...[
+                              if (_b.service != kServiceArjitha) ...[
                               _row('Date',
                                   _b.date == null ? '-' : fmtDate(_b.date!)),
                               _row('Slot', _b.slot.isEmpty ? 'Most available' : _b.slot),
@@ -208,7 +210,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       : [_b.city, _b.state, _b.country, _b.pincode]
                                           .where((e) => e.isNotEmpty)
                                           .join(', ')),
-                              if (_b.service == kServiceSpecial) ...[
+                              if (_b.service != kServiceArjitha) ...[
                               const Divider(height: 22),
                               _row('Total', 'Rs ${_b.total}'),
                               ],

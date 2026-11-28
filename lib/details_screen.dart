@@ -445,7 +445,9 @@ class _DetailsScreenState extends State<DetailsScreen> {
                 for (final e in kServices.entries)
                   ButtonSegment(
                       value: e.key,
-                      label: Text(e.key == kServiceSpecial ? 'Special Entry' : 'Arjitha Seva')),
+                      label: Text(e.key == kServiceSpecial
+                          ? 'Special Entry'
+                          : (e.key == kServiceVaikunta ? 'Vaikunta Dwara' : 'Arjitha Seva'))),
               ],
               selected: {_service},
               onSelectionChanged: (v) => setState(() => _service = v.first),

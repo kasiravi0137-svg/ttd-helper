@@ -11,9 +11,11 @@ const kPincode = '523331';
 // Which TTD service the app books.
 const kServiceSpecial = 'special';
 const kServiceArjitha = 'arjitha';
+const kServiceVaikunta = 'vaikunta';
 const kServices = {
   kServiceSpecial: 'Special Entry Darshan',
   kServiceArjitha: 'Arjitha Seva',
+  kServiceVaikunta: 'Vaikunta Dwara Darshanam',
 };
 // Arjitha Seva names offered on the TTD "Select Seva" dropdown.
 const kSevas = [

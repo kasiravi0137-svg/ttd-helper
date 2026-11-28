@@ -381,7 +381,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
       case 2:
         return '__ttd.loggedIn()';
       case 3:
-        return '__ttd.click(${jsonEncode(['special entry darshan'])}, true)';
+        return '__ttd.click(${jsonEncode([_b.service == kServiceVaikunta ? 'vaikunta dwara darshanam special entry darshan' : 'special entry darshan'])}, true)';
       case 4:
         return '__ttd.pickDate(${jsonEncode(_dateArgs)})';
       case 5:
