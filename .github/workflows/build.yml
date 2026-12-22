@@ -215,10 +215,19 @@ jobs:
 
       - run: flutter pub get
 
-      - name: Build APK
+      - name: Build APK (retries when the network fails)
         run: |
           set -o pipefail
-          flutter build apk --release 2>&1 | tee build.log
+          mkdir -p ~/.gradle
+          printf 'org.gradle.internal.http.connectionTimeout=120000\norg.gradle.internal.http.socketTimeout=120000\n' >> ~/.gradle/gradle.properties
+          for i in 1 2 3; do
+            echo "=== build attempt $i ===" | tee -a build.log
+            if flutter build apk --release 2>&1 | tee -a build.log; then
+              exit 0
+            fi
+            sleep 20
+          done
+          exit 1
 
       - name: Show the build error (only when the build fails)
         if: failure()
