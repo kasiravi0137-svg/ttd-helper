@@ -451,6 +451,14 @@ const kJsSteps = r'''
       });
     },
 
+    // True when the Log in box (Get OTP button) is on screen: the site logged us out or asked to sign in.
+    loginShown() {
+      return run(async () => {
+        const b = getOtpButton();
+        done(!!b && vis(b), b && vis(b) ? 'Login box is showing' : 'No login box');
+      });
+    },
+
     loggedIn() {
       return run(async () => {
         const dlg = inputs(['otp', 'enter otp']);

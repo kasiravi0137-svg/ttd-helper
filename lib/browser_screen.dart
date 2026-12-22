@@ -114,6 +114,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
   int _ptr = 900;
   final List<String> _log = [];
   String _lastPayLog = '';
+  int _syncs = 0;
   Timer? _timer;
   StreamSubscription<String>? _sms;
   String? _lastOtp;
@@ -407,8 +408,37 @@ class _BrowserScreenState extends State<BrowserScreen> {
   // Steps that fill many fields (a finger on the page would clash with the auto fill).
   bool get _isFillStep => _b.service == kServiceArjitha ? (_i == 8 || _i == 9) : (_i == 8 || _i == 9);
 
+  /// True (and the step is moved back to login) when the site is showing its Log in box.
+  Future<bool> _loginBack(int gen) async {
+    if (_syncs >= 6) return false;
+    final l = await _exec('__ttd.loginShown()');
+    if (!mounted || gen != _gen || l['ok'] != true) return false;
+    _syncs++;
+    _addLog('screen check: login box is showing, going back to step 2');
+    setState(() {
+      _i = 1;
+      _attempts = 0;
+      _manual = false;
+      _gen++;
+      _msg = 'Login screen found. Logging in again...';
+    });
+    return true;
+  }
+
   Future<void> _tick() async {
-    if (!mounted || _paused || _manual || _busy) return;
+    if (!mounted || _paused || _busy) return;
+    if (_manual) {
+      // Waiting for the user: still watch for the Log in box appearing.
+      if (_i >= 3 && _i < _steps.length - 1) {
+        _busy = true;
+        try {
+          await _loginBack(_gen);
+        } finally {
+          _busy = false;
+        }
+      }
+      return;
+    }
     if (_i >= _steps.length - 1) return;
     // The user is touching the page (picking a value, scrolling): leave it alone for a while.
     if (_isFillStep && DateTime.now().difference(_touched).inMilliseconds < 5000) {
@@ -438,6 +468,8 @@ class _BrowserScreenState extends State<BrowserScreen> {
         }
       } else {
         if (r['needTap'] == true && gen == _gen) _tapAt(r);
+        // The site shows the Log in box (we were signed out, or the tile asked for login): go back to login.
+        if (_i >= 3 && await _loginBack(gen)) return;
         // In TTD's virtual queue the site decides when to let us in: keep waiting, do not give up.
         if (_i >= 3) {
           final q = await _exec('__ttd.inQueue()');
@@ -460,7 +492,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
           _msg = m.isEmpty ? _steps[_i].hint : m;
           if (max != null && _attempts >= max * 2) {
             _manual = true;
-            _msg = m.isEmpty ? _steps[_i].hint : '${_steps[_i].hint}\n($m)';
+            _msg = _steps[_i].hint;
           }
         });
       }
@@ -708,7 +740,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
         color: Colors.white,
         border: Border(top: BorderSide(color: kLine)),
       ),
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+      padding: const EdgeInsets.fromLTRB(14, 6, 14, 4),
       child: SafeArea(
         top: false,
         child: Column(
@@ -746,7 +778,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
             ),
             const SizedBox(height: 2),
             Text(_msg,
-                maxLines: (_expanded || _manual) ? 6 : 2,
+                maxLines: _expanded ? 6 : 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 13)),
             if (_expanded) ...[
@@ -783,12 +815,13 @@ class _BrowserScreenState extends State<BrowserScreen> {
               ),
             ],
             if ((_manual || isOtp) && !last) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
               Row(
                 children: [
                   if (_manual) ...[
                     Expanded(
                       child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40)),
                         onPressed: () => setState(() {
                           _manual = false;
                           _attempts = 0;
@@ -802,7 +835,7 @@ class _BrowserScreenState extends State<BrowserScreen> {
                   Expanded(
                     child: FilledButton(
                       style: FilledButton.styleFrom(
-                          minimumSize: const Size(0, 46)),
+                          minimumSize: const Size(0, 40)),
                       onPressed: () => _advance(),
                       child: Text(isOtp ? "I've entered OTP" : 'Done, next'),
                     ),
